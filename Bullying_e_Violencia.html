@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bullying e Violência — Quebrando o Silêncio</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #000;
+    overflow: hidden;
+    width: 100vw; height: 100vh;
+  }
+
+  /* ── slide container ─────────────────────────── */
+  #deck {
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .slide {
+    display: none;
+    width: 960px; height: 540px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    border-radius: 4px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.7);
+  }
+  .slide.active { display: flex; }
+
+  /* ── nav ──────────────────────────────────────── */
+  #nav {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 12px; align-items: center;
+    background: rgba(0,0,0,.6); border-radius: 40px;
+    padding: 8px 20px; backdrop-filter: blur(6px);
+    z-index: 100;
+  }
+  #nav button {
+    background: #E94560; border: none; color: #fff;
+    width: 36px; height: 36px; border-radius: 50%; font-size: 18px;
+    cursor: pointer; transition: .2s;
+  }
+  #nav button:hover { background: #ff6680; transform: scale(1.1); }
+  #nav button:disabled { background: #444; cursor: default; transform: none; }
+  #counter { color: #fff; font-size: 13px; min-width: 60px; text-align: center; }
+
+  /* ── common elements ─────────────────────────── */
+  .tag {
+    display: inline-block; border-radius: 4px;
+    padding: 3px 10px; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+  }
+  .card {
+    background: #16213E; border-radius: 8px;
+    padding: 16px 18px; box-shadow: 0 4px 16px rgba(0,0,0,.4);
+    position: absolute;
+  }
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 0; height: 60px;
+    display: flex; align-items: center; padding: 0 28px;
+  }
+  .topbar h2 { font-size: 22px; font-weight: 900; color: #fff; letter-spacing: .5px; }
+  .botbar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11.5px; padding: 0 20px; text-align: center;
+  }
+  .circle {
+    position: absolute; border-radius: 50%;
+  }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 1 — Título
+  ════════════════════════════════════════════════ */
+  #s1 { background: #0D0D1A; flex-direction: column; justify-content: center; }
+
+  #s1 .accent-bar {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 14px;
+    background: #E94560;
+  }
+  #s1 .c1 { width: 320px; height: 320px; background: rgba(233,69,96,.12); border: 2px solid rgba(233,69,96,.3); right: -60px; top: -80px; }
+  #s1 .c2 { width: 220px; height: 220px; background: rgba(245,166,35,.1); border: 1px solid rgba(245,166,35,.25); right: 0; top: 20px; }
+  #s1 .c3 { width: 260px; height: 260px; background: rgba(123,45,139,.1); left: -40px; bottom: -60px; border: 1px solid rgba(123,45,139,.25); }
+
+  #s1 .label-tag { position: absolute; top: 28px; left: 36px; background: #E94560; color: #fff; border-radius: 4px; padding: 4px 14px; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+  #s1 h1 { position: absolute; left: 36px; top: 64px; font-size: 78px; font-weight: 900; color: #fff; line-height: 1; }
+  #s1 .subtitle { position: absolute; left: 36px; top: 290px; font-size: 30px; font-weight: 700; color: #F5A623; }
+  #s1 .tagline { position: absolute; left: 36px; top: 338px; font-size: 14px; color: #8892A4; max-width: 600px; }
+  #s1 .botbar { background: #E94560; color: #fff; font-weight: 600; font-size: 13px; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 2 — Quebra-gelo
+  ════════════════════════════════════════════════ */
+  #s2 { background: #1A1A2E; flex-direction: column; }
+
+  #s2 .over { position: absolute; top: 18px; left: 28px; font-size: 11px; font-weight: 700; color: #F5A623; letter-spacing: 3px; text-transform: uppercase; }
+  #s2 h2 { position: absolute; top: 38px; left: 28px; font-size: 36px; font-weight: 900; color: #fff; }
+  #s2 .grid { position: absolute; top: 100px; left: 24px; right: 24px; bottom: 44px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+  #s2 .qcard { background: #16213E; border-radius: 8px; display: flex; align-items: center; padding: 0 16px; gap: 12px; border-left: 5px solid #E94560; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  #s2 .qcard .emoji { font-size: 30px; flex-shrink: 0; }
+  #s2 .qcard p { font-size: 14px; color: #fff; line-height: 1.4; }
+  #s2 .botbar { background: #16213E; color: #8892A4; font-style: italic; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 3 — O que é bullying?
+  ════════════════════════════════════════════════ */
+  #s3 { background: #F4F4F8; }
+
+  #s3 .topbar { background: #E94560; }
+  #s3 .def-box { position: absolute; top: 68px; left: 20px; right: 20px; background: #1A1A2E; border-radius: 8px; padding: 16px 20px; }
+  #s3 .def-box p { font-size: 14px; color: #fff; line-height: 1.6; }
+  #s3 .def-box span.h { color: #F5A623; font-weight: 700; }
+  #s3 .def-box span.r { color: #E94560; font-weight: 700; }
+  #s3 .pillars { position: absolute; top: 200px; left: 20px; right: 20px; bottom: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  #s3 .pillar { background: #fff; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: flex; flex-direction: column; align-items: center; padding: 16px 12px; gap: 6px; }
+  #s3 .pillar .ptop { width: 100%; height: 6px; border-radius: 4px 4px 0 0; margin: -16px -12px 6px; width: calc(100% + 24px); }
+  #s3 .pillar .icon { font-size: 32px; }
+  #s3 .pillar h4 { font-size: 13px; font-weight: 900; text-align: center; }
+  #s3 .pillar p { font-size: 12px; color: #555; text-align: center; line-height: 1.4; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 4 — Tipos de Bullying
+  ════════════════════════════════════════════════ */
+  #s4 { background: #F4F4F8; }
+  #s4 .topbar { background: #1A1A2E; }
+  #s4 .grid { position: absolute; top: 62px; left: 16px; right: 16px; bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+  #s4 .tcard { background: #fff; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.1); padding: 14px 16px; position: relative; overflow: hidden; }
+  #s4 .tcard .tbar { position: absolute; top: 0; left: 0; right: 0; height: 5px; }
+  #s4 .tcard .thead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; margin-top: 8px; }
+  #s4 .tcard .ico { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  #s4 .tcard h4 { font-size: 15px; font-weight: 900; }
+  #s4 .tcard ul { list-style: none; padding: 0; }
+  #s4 .tcard ul li { font-size: 11.5px; color: #444; padding: 2px 0; }
+  #s4 .tcard ul li::before { content: "• "; font-weight: 700; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 5 — Cyberbullying
+  ════════════════════════════════════════════════ */
+  #s5 { background: #0D0D1A; }
+  #s5 .c1 { width: 300px; height: 300px; background: rgba(8,145,178,.15); right: -40px; top: -80px; border-radius: 50%; }
+  #s5 h2 { position: absolute; top: 22px; left: 28px; font-size: 34px; font-weight: 900; color: #0891B2; }
+  #s5 .sub { position: absolute; top: 68px; left: 28px; font-size: 15px; color: #F5A623; font-style: italic; }
+  #s5 .stats { position: absolute; top: 100px; left: 20px; right: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; height: 160px; }
+  #s5 .stat { background: #16213E; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,.4); gap: 4px; }
+  #s5 .stat .num { font-size: 44px; font-weight: 900; }
+  #s5 .stat .lbl { font-size: 12px; color: #fff; text-align: center; line-height: 1.4; padding: 0 8px; }
+  #s5 .list { position: absolute; top: 278px; left: 20px; right: 20px; }
+  #s5 .list p { font-size: 13px; color: #ccc; padding: 5px 0; }
+  #s5 .list p::before { content: "🔴  "; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 6 — Números
+  ════════════════════════════════════════════════ */
+  #s6 { background: #1A1A2E; }
+  #s6 .topbar { background: #E94560; }
+  #s6 .stats { position: absolute; top: 68px; left: 16px; right: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; height: 240px; }
+  #s6 .scard { background: #16213E; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.4); display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 4px; overflow: hidden; position: relative; }
+  #s6 .scard .sbar { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: #F5A623; }
+  #s6 .scard .big { font-size: 52px; font-weight: 900; color: #F5A623; line-height: 1; margin-top: 8px; }
+  #s6 .scard p { font-size: 12.5px; color: #fff; text-align: center; line-height: 1.5; }
+  #s6 .scard .src { font-size: 9.5px; color: #8892A4; font-style: italic; margin-top: auto; }
+  #s6 .alert { position: absolute; bottom: 0; left: 0; right: 0; height: 68px; background: #0D0D1A; display: flex; align-items: center; justify-content: center; padding: 0 24px; }
+  #s6 .alert p { font-size: 14.5px; color: #F5A623; font-weight: 700; text-align: center; line-height: 1.5; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 7 — Violência contra crianças
+  ════════════════════════════════════════════════ */
+  #s7 { background: #F4F4F8; }
+  #s7 .topbar { background: #7B2D8B; }
+  #s7 .def { position: absolute; top: 64px; left: 18px; right: 18px; background: #1A1A2E; border-radius: 8px; padding: 12px 18px; }
+  #s7 .def p { font-size: 13px; color: #fff; line-height: 1.6; }
+  #s7 .grid { position: absolute; top: 162px; left: 14px; right: 14px; bottom: 42px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  #s7 .vcard { background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.1); display: flex; flex-direction: column; align-items: center; padding: 14px 10px; gap: 8px; }
+  #s7 .vcard .ico { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  #s7 .vcard h4 { font-size: 13px; font-weight: 900; text-align: center; }
+  #s7 .vcard p { font-size: 11px; color: #555; text-align: center; line-height: 1.4; }
+  #s7 .botbar { background: #7B2D8B; color: #fff; font-style: italic; font-size: 10.5px; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 8 — Quem são as vítimas
+  ════════════════════════════════════════════════ */
+  #s8 { background: #0D0D1A; }
+  #s8 h2 { position: absolute; top: 20px; left: 28px; font-size: 38px; font-weight: 900; color: #fff; }
+  #s8 .sub { position: absolute; top: 66px; left: 28px; font-size: 15px; color: #F5A623; font-style: italic; }
+  #s8 .bars { position: absolute; top: 98px; left: 18px; right: 18px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; height: 310px; }
+  #s8 .bcard { background: #16213E; border-radius: 8px; display: flex; flex-direction: column; align-items: center; padding: 12px 6px; gap: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.4); position: relative; overflow: hidden; }
+  #s8 .bcard .btop { position: absolute; top: 0; left: 0; right: 0; height: 5px; }
+  #s8 .bcard .emoji { font-size: 28px; margin-top: 8px; }
+  #s8 .bcard .pct { font-size: 38px; font-weight: 900; line-height: 1; }
+  #s8 .bcard p { font-size: 11px; color: #fff; text-align: center; line-height: 1.4; margin-top: 2px; }
+  #s8 .footnote { position: absolute; bottom: 38px; left: 0; right: 0; font-size: 10px; color: #8892A4; font-style: italic; text-align: center; }
+  #s8 .botbar { background: #1A1A2E; color: #F5A623; font-weight: 600; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 9 — Consequências
+  ════════════════════════════════════════════════ */
+  #s9 { background: #1A1A2E; }
+  #s9 .topbar { background: #E94560; }
+  #s9 .cols { position: absolute; top: 64px; left: 14px; right: 14px; bottom: 62px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  #s9 .col { background: #16213E; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.4); overflow: hidden; }
+  #s9 .col .chead { padding: 10px 14px 8px; font-size: 13px; font-weight: 900; }
+  #s9 .col ul { list-style: none; padding: 4px 14px 12px; }
+  #s9 .col ul li { font-size: 12px; color: #ddd; padding: 5px 0; display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+  #s9 .col ul li::before { content: "•"; font-size: 18px; line-height: 1; flex-shrink: 0; }
+  #s9 .alert { position: absolute; bottom: 0; left: 0; right: 0; height: 54px; background: #0D0D1A; display: flex; align-items: center; justify-content: center; padding: 0 20px; }
+  #s9 .alert p { font-size: 12px; color: #F5A623; font-weight: 700; text-align: center; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 10 — Casos Reais
+  ════════════════════════════════════════════════ */
+  #s10 { background: #0D0D1A; }
+  #s10 .topbar { background: #E94560; }
+  #s10 .sub { position: absolute; top: 64px; left: 28px; font-size: 13px; color: #F5A623; font-style: italic; }
+  #s10 .cases { position: absolute; top: 88px; left: 14px; right: 14px; bottom: 42px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  #s10 .ccase { background: #16213E; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.4); padding: 14px 14px 12px; overflow: hidden; position: relative; }
+  #s10 .ccase .ctop { position: absolute; top: 0; left: 0; right: 0; height: 5px; }
+  #s10 .ccase .year { display: inline-block; border-radius: 4px; padding: 2px 10px; font-size: 11px; font-weight: 900; color: #fff; margin-bottom: 8px; }
+  #s10 .ccase h4 { font-size: 15px; font-weight: 900; margin-bottom: 3px; }
+  #s10 .ccase .age { font-size: 10.5px; color: #8892A4; font-style: italic; margin-bottom: 8px; }
+  #s10 .ccase p { font-size: 11.5px; color: #ccc; line-height: 1.55; }
+  #s10 .botbar { background: #1A1A2E; color: #F5A623; font-weight: 600; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 11 — Legislação
+  ════════════════════════════════════════════════ */
+  #s11 { background: #F4F4F8; }
+  #s11 .topbar { background: #1A1A2E; }
+  #s11 .topbar h2 { color: #F5A623; }
+  #s11 .cards { position: absolute; top: 64px; left: 14px; right: 14px; bottom: 40px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  #s11 .lcard { background: #fff; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.1); padding: 16px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #s11 .lcard .badge { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #fff; text-align: center; line-height: 1.2; flex-shrink: 0; }
+  #s11 .lcard h4 { font-size: 13px; font-weight: 900; text-align: center; }
+  #s11 .lcard .law { font-size: 10px; color: #8892A4; font-style: italic; }
+  #s11 .lcard p { font-size: 11px; color: #444; text-align: left; line-height: 1.55; }
+  #s11 .botbar { background: #1A1A2E; color: #fff; font-weight: 600; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 12 — O que fazer
+  ════════════════════════════════════════════════ */
+  #s12 { background: #0D0D1A; }
+  #s12 h2 { position: absolute; top: 18px; left: 28px; font-size: 36px; font-weight: 900; color: #fff; }
+  #s12 .sub { position: absolute; top: 62px; left: 28px; font-size: 14px; color: #F5A623; font-style: italic; }
+  #s12 .cols { position: absolute; top: 96px; left: 14px; right: 14px; bottom: 12px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  #s12 .acol { background: #16213E; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.4); padding: 14px 14px; position: relative; overflow: hidden; }
+  #s12 .acol .atop { position: absolute; top: 0; left: 0; right: 0; height: 5px; }
+  #s12 .acol .aico { font-size: 28px; margin: 6px 0 4px; }
+  #s12 .acol h4 { font-size: 12px; font-weight: 900; margin-bottom: 10px; }
+  #s12 .acol ul { list-style: none; padding: 0; }
+  #s12 .acol ul li { font-size: 11.5px; color: #ddd; padding: 4px 0 4px 12px; position: relative; line-height: 1.4; }
+  #s12 .acol ul li::before { content: ""; position: absolute; left: 0; top: 10px; width: 6px; height: 6px; border-radius: 1px; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 13 — Peça ajuda
+  ════════════════════════════════════════════════ */
+  #s13 { background: #1A1A2E; }
+  #s13 .topbar { background: #27AE60; }
+  #s13 .grid { position: absolute; top: 64px; left: 14px; right: 14px; bottom: 40px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+  #s13 .hcard { background: #16213E; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.4); display: flex; align-items: center; padding: 0 16px; gap: 14px; }
+  #s13 .hcard .hico { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  #s13 .hcard .htxt h4 { font-size: 18px; font-weight: 900; }
+  #s13 .hcard .htxt p { font-size: 11.5px; color: #ccc; line-height: 1.4; margin-top: 2px; }
+  #s13 .botbar { background: #0D0D1A; color: #fff; font-size: 11px; }
+
+  /* ════════════════════════════════════════════════
+     SLIDE 14 — Encerramento
+  ════════════════════════════════════════════════ */
+  #s14 { background: #0D0D1A; flex-direction: column; align-items: center; justify-content: center; }
+  #s14 .c1 { width: 400px; height: 400px; background: rgba(233,69,96,.1); border-radius: 50%; left: -80px; top: -80px; }
+  #s14 .c2 { width: 300px; height: 300px; background: rgba(245,166,35,.08); border-radius: 50%; right: -60px; bottom: -60px; }
+  #s14 .heart { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); font-size: 44px; }
+  #s14 h1 { position: absolute; top: 80px; left: 0; right: 0; text-align: center; font-size: 52px; font-weight: 900; color: #fff; line-height: 1.1; }
+  #s14 .line { position: absolute; top: 295px; left: 50%; transform: translateX(-50%); width: 280px; height: 4px; background: #E94560; border-radius: 2px; }
+  #s14 .tagline { position: absolute; top: 310px; left: 50%; transform: translateX(-50%); width: 640px; text-align: center; font-size: 14px; color: #8892A4; line-height: 1.6; }
+  #s14 .cta { position: absolute; bottom: 68px; left: 50%; transform: translateX(-50%); background: #E94560; border-radius: 8px; padding: 12px 28px; font-size: 13px; color: #fff; font-weight: 700; text-align: center; white-space: nowrap; box-shadow: 0 4px 14px rgba(233,69,96,.4); }
+  #s14 .botbar { background: #1A1A2E; color: #F5A623; font-weight: 600; font-size: 13px; }
+
+  /* ── keyboard hint ───────────────────────────── */
+  #hint { position: fixed; top: 16px; right: 16px; background: rgba(255,255,255,.08); color: #aaa; font-size: 11px; border-radius: 20px; padding: 6px 14px; backdrop-filter: blur(4px); }
+
+  /* ── fullscreen btn ─────────────────────────── */
+  #fsBtn { position: fixed; top: 16px; left: 16px; background: rgba(233,69,96,.7); color: #fff; border: none; border-radius: 20px; padding: 6px 14px; font-size: 11px; cursor: pointer; backdrop-filter: blur(4px); }
+  #fsBtn:hover { background: #E94560; }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- SLIDE 1 — Título -->
+  <div class="slide active" id="s1">
+    <div class="accent-bar"></div>
+    <div class="circle c1"></div>
+    <div class="circle c2"></div>
+    <div class="circle c3"></div>
+    <div class="label-tag">ENSINO MÉDIO • 2026</div>
+    <h1>BULLYING &<br>VIOLÊNCIA</h1>
+    <div class="subtitle">Quebrando o Silêncio</div>
+    <p class="tagline">Porque todo adolescente merece crescer em segurança e respeito.</p>
+    <div class="botbar" style="background:#E94560; color:#fff; font-weight:600;">🔴&nbsp; Vamos falar sobre isso juntos.</div>
+  </div>
+
+  <!-- SLIDE 2 — Quebra-gelo -->
+  <div class="slide" id="s2">
+    <div class="over">Antes de começar...</div>
+    <h2>Levante a mão se...</h2>
+    <div class="grid">
+      <div class="qcard"><span class="emoji">👋</span><p>Você já viu alguém sofrer bullying na escola</p></div>
+      <div class="qcard" style="border-left-color:#0891B2"><span class="emoji">😶</span><p>Você já ficou em silêncio com medo de se meter</p></div>
+      <div class="qcard" style="border-left-color:#F5A623"><span class="emoji">💬</span><p>Você já recebeu uma mensagem cruel online</p></div>
+      <div class="qcard" style="border-left-color:#27AE60"><span class="emoji">🤝</span><p>Você já ajudou alguém que estava sendo agredido</p></div>
+    </div>
+    <div class="botbar" style="background:#16213E; color:#8892A4; font-style:italic;">💡&nbsp; Não existe resposta certa ou errada. Apenas honestidade.</div>
+  </div>
+
+  <!-- SLIDE 3 — O que é bullying -->
+  <div class="slide" id="s3">
+    <div class="topbar"><h2>O QUE É BULLYING?</h2></div>
+    <div class="def-box">
+      <p><span class="h">Bullying</span> é qualquer comportamento <span class="r">agressivo, repetitivo e intencional</span> praticado por um indivíduo ou grupo contra outra pessoa, causando dor, angústia e sofrimento.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="ptop" style="background:#E94560"></div>
+        <div class="icon">🎯</div>
+        <h4 style="color:#E94560">INTENCIONAL</h4>
+        <p>Não é brincadeira. É feito de propósito, com objetivo de machucar.</p>
+      </div>
+      <div class="pillar">
+        <div class="ptop" style="background:#F5A623"></div>
+        <div class="icon">🔁</div>
+        <h4 style="color:#F5A623">REPETITIVO</h4>
+        <p>Acontece várias vezes. Não é um episódio isolado.</p>
+      </div>
+      <div class="pillar">
+        <div class="ptop" style="background:#7B2D8B"></div>
+        <div class="icon">⚡</div>
+        <h4 style="color:#7B2D8B">DESEQUILÍBRIO DE PODER</h4>
+        <p>A vítima tem dificuldade de se defender sozinha.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 — Tipos -->
+  <div class="slide" id="s4">
+    <div class="topbar" style="background:#1A1A2E"><h2>TIPOS DE BULLYING</h2></div>
+    <div class="grid">
+      <div class="tcard">
+        <div class="tbar" style="background:#E94560"></div>
+        <div class="thead"><div class="ico" style="background:#E94560">👊</div><h4 style="color:#E94560">FÍSICO</h4></div>
+        <ul><li>Empurrões, socos e chutes</li><li>Pegar ou destruir pertences</li><li>Beliscões e agressões físicas</li></ul>
+      </div>
+      <div class="tcard">
+        <div class="tbar" style="background:#F5A623"></div>
+        <div class="thead"><div class="ico" style="background:#F5A623">🗣️</div><h4 style="color:#F5A623">VERBAL</h4></div>
+        <ul><li>Xingamentos e apelidos cruéis</li><li>Humilhações em público</li><li>Ameaças e provocações</li></ul>
+      </div>
+      <div class="tcard">
+        <div class="tbar" style="background:#7B2D8B"></div>
+        <div class="thead"><div class="ico" style="background:#7B2D8B">🧠</div><h4 style="color:#7B2D8B">PSICOLÓGICO</h4></div>
+        <ul><li>Exclusão do grupo</li><li>Fofocas e boatos maliciosos</li><li>Olhares e gestos de ódio</li></ul>
+      </div>
+      <div class="tcard">
+        <div class="tbar" style="background:#0891B2"></div>
+        <div class="thead"><div class="ico" style="background:#0891B2">📱</div><h4 style="color:#0891B2">CYBERBULLYING</h4></div>
+        <ul><li>Mensagens e posts ofensivos</li><li>Print + exposição pública</li><li>Perfis falsos para humilhar</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 — Cyberbullying -->
+  <div class="slide" id="s5">
+    <div class="c1"></div>
+    <h2>📱 CYBERBULLYING</h2>
+    <p class="sub">O bullying que não para quando você chega em casa.</p>
+    <div class="stats">
+      <div class="stat"><span class="num" style="color:#E94560">70%</span><span class="lbl">dos jovens brasileiros já sofreram cyberbullying</span></div>
+      <div class="stat"><span class="num" style="color:#0891B2">24h</span><span class="lbl">por dia — não tem hora de parar</span></div>
+      <div class="stat"><span class="num" style="color:#F5A623">1 em 3</span><span class="lbl">vítimas nunca conta para nenhum adulto</span></div>
+    </div>
+    <div class="list">
+      <p>Compartilhar fotos íntimas sem consentimento (sexting / revenge porn)</p>
+      <p>Criar perfis falsos para difamar e humilhar</p>
+      <p>Grupos de exclusão e hate no WhatsApp / Instagram</p>
+      <p>Ameaças e perseguição online (cyberstalking)</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 — Números -->
+  <div class="slide" id="s6">
+    <div class="topbar" style="background:#E94560"><h2>NÚMEROS QUE ASSUSTAM</h2></div>
+    <div class="stats">
+      <div class="scard"><div class="sbar"></div><div class="big">30%</div><p>dos estudantes brasileiros sofrem bullying regularmente</p><span class="src">Fonte: IBGE / PENSE</span></div>
+      <div class="scard"><div class="sbar"></div><div class="big">57%</div><p>dos adolescentes já participaram do bullying de alguma forma</p><span class="src">Fonte: UNESCO Brasil</span></div>
+      <div class="scard"><div class="sbar"></div><div class="big">160mil</div><p>crianças faltam à aula por dia com medo de bullying</p><span class="src">Fonte: ABB</span></div>
+    </div>
+    <div class="alert">
+      <p>⚠️&nbsp; Bullying NÃO é fase. NÃO é frescura. É um problema sério com consequências reais.</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 — Violência contra crianças -->
+  <div class="slide" id="s7">
+    <div class="topbar" style="background:#7B2D8B"><h2>VIOLÊNCIA CONTRA CRIANÇAS E ADOLESCENTES</h2></div>
+    <div class="def">
+      <p>Qualquer ação ou omissão que cause dano físico, psicológico ou sexual a uma criança ou adolescente — praticada por pais, cuidadores, parceiros ou qualquer pessoa.</p>
+    </div>
+    <div class="grid">
+      <div class="vcard"><div class="ico" style="background:#E94560">🤜</div><h4 style="color:#E94560">Física</h4><p>Bater, sacudir, queimar, espancar</p></div>
+      <div class="vcard"><div class="ico" style="background:#F5A623">😰</div><h4 style="color:#F5A623">Psicológica</h4><p>Humilhar, ameaçar, rejeitar, ignorar</p></div>
+      <div class="vcard"><div class="ico" style="background:#7B2D8B">🚫</div><h4 style="color:#7B2D8B">Sexual</h4><p>Abuso, exploração e assédio</p></div>
+      <div class="vcard"><div class="ico" style="background:#27AE60">💸</div><h4 style="color:#27AE60">Negligência</h4><p>Privação de alimento, cuidado e afeto</p></div>
+    </div>
+    <div class="botbar" style="background:#7B2D8B; color:#fff;">Em 2023: 271 mil denúncias de violência contra crianças no Disque 100 — Ministério dos Direitos Humanos</div>
+  </div>
+
+  <!-- SLIDE 8 — Vítimas -->
+  <div class="slide" id="s8">
+    <h2>QUEM É A VÍTIMA?</h2>
+    <p class="sub">Qualquer um. Mas alguns grupos são mais vulneráveis.</p>
+    <div class="bars">
+      <div class="bcard"><div class="btop" style="background:#E94560"></div><div class="emoji">🏳️‍🌈</div><div class="pct" style="color:#E94560">65%</div><p>LGBTQIA+</p></div>
+      <div class="bcard"><div class="btop" style="background:#0891B2"></div><div class="emoji">🦽</div><div class="pct" style="color:#0891B2">60%</div><p>Pessoas com Deficiência</p></div>
+      <div class="bcard"><div class="btop" style="background:#F5A623"></div><div class="emoji">✊🏿</div><div class="pct" style="color:#F5A623">54%</div><p>Negros e Pardos</p></div>
+      <div class="bcard"><div class="btop" style="background:#7B2D8B"></div><div class="emoji">⚖️</div><div class="pct" style="color:#7B2D8B">47%</div><p>Sobrepeso</p></div>
+      <div class="bcard"><div class="btop" style="background:#27AE60"></div><div class="emoji">👓</div><div class="pct" style="color:#27AE60">38%</div><p>Desempenho escolar diferente</p></div>
+    </div>
+    <p class="footnote">sofrem algum tipo de discriminação ou violência* &nbsp;(*pesquisa UNICEF/IBGE)</p>
+    <div class="botbar" style="background:#1A1A2E; color:#F5A623; font-weight:600;">💬&nbsp; REFLEXÃO: Você consegue identificar alguém assim na sua escola?</div>
+  </div>
+
+  <!-- SLIDE 9 — Consequências -->
+  <div class="slide" id="s9">
+    <div class="topbar" style="background:#E94560"><h2>CONSEQUÊNCIAS REAIS</h2></div>
+    <div class="cols">
+      <div class="col">
+        <div class="chead" style="color:#E94560; border-top: 4px solid #E94560">🧠&nbsp; SAÚDE MENTAL</div>
+        <ul>
+          <li style="--c:#E94560"><span>Ansiedade e depressão crônica</span></li>
+          <li><span>Baixa autoestima e isolamento</span></li>
+          <li><span>Estresse pós-traumático</span></li>
+          <li><span>Pensamentos suicidas</span></li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="chead" style="color:#F5A623; border-top: 4px solid #F5A623">📚&nbsp; NA ESCOLA</div>
+        <ul>
+          <li><span>Queda no rendimento escolar</span></li>
+          <li><span>Faltas e evasão escolar</span></li>
+          <li><span>Medo de ir à escola</span></li>
+          <li><span>Dificuldade de se concentrar</span></li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="chead" style="color:#0891B2; border-top: 4px solid #0891B2">🏠&nbsp; NA VIDA</div>
+        <ul>
+          <li><span>Dificuldade de confiar em pessoas</span></li>
+          <li><span>Problemas nos relacionamentos</span></li>
+          <li><span>Impacto na carreira e sonhos</span></li>
+          <li><span>Cicatriz emocional por anos</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="alert">
+      <p>⚠️&nbsp; Bullying pode levar ao suicídio. No Brasil, é a 2ª maior causa de morte entre 15 e 29 anos. (MS, 2023)</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 — Casos reais -->
+  <div class="slide" id="s10">
+    <div class="topbar" style="background:#E94560"><h2>🔴&nbsp; CASOS REAIS DE REPERCUSSÃO NACIONAL</h2></div>
+    <p class="sub">A violência contra crianças não está só nas estatísticas — está nos noticiários.</p>
+    <div class="cases">
+      <div class="ccase">
+        <div class="ctop" style="background:#E94560"></div>
+        <span class="year" style="background:#E94560">2008</span>
+        <h4 style="color:#E94560">Isabella Nardoni</h4>
+        <p class="age">5 anos &nbsp;•&nbsp; São Paulo / SP</p>
+        <p>Jogada da janela do apartamento pelo pai e pela madrasta. Os responsáveis tentaram simular um acidente. Condenados por homicídio triplamente qualificado. O caso chocou o país pela crueldade e premeditação.</p>
+      </div>
+      <div class="ccase">
+        <div class="ctop" style="background:#F5A623"></div>
+        <span class="year" style="background:#F5A623">2014</span>
+        <h4 style="color:#F5A623">Bernardo Boldrini</h4>
+        <p class="age">11 anos &nbsp;•&nbsp; Três Passos / RS</p>
+        <p>Assassinado após sofrer negligência e violência psicológica sistemática. O crime foi planejado pela madrasta com participação do pai, um médico. Todos os envolvidos foram julgados e condenados.</p>
+      </div>
+      <div class="ccase">
+        <div class="ctop" style="background:#E84393"></div>
+        <span class="year" style="background:#E84393">2021</span>
+        <h4 style="color:#E84393">Henry Borel</h4>
+        <p class="age">4 anos &nbsp;•&nbsp; Rio de Janeiro / RJ</p>
+        <p>Morto após agressões continuadas dentro de casa. A investigação revelou histórico de maus-tratos. Mãe e padrasto condenados. O caso intensificou o debate sobre notificação obrigatória de lesões em menores.</p>
+      </div>
+    </div>
+    <div class="botbar" style="background:#1A1A2E; color:#F5A623; font-weight:600;">💬&nbsp; REFLEXÃO: O que poderia ter sido diferente em cada um desses casos?</div>
+  </div>
+
+  <!-- SLIDE 11 — Legislação -->
+  <div class="slide" id="s11">
+    <div class="topbar" style="background:#1A1A2E"><h2 style="color:#F5A623">⚖️&nbsp; ISSO É CRIME! A LEI PROTEGE VOCÊ</h2></div>
+    <div class="cards">
+      <div class="lcard">
+        <div class="badge" style="background:#E94560">ECA</div>
+        <h4 style="color:#E94560">Estatuto da Criança e do Adolescente</h4>
+        <span class="law">Lei nº 8.069/1990</span>
+        <p>Garante proteção integral a toda criança e adolescente. Qualquer forma de violência física, psicológica ou sexual é crime. Pais, professores e qualquer adulto <strong>TÊM OBRIGAÇÃO</strong> de denunciar.</p>
+      </div>
+      <div class="lcard">
+        <div class="badge" style="background:#0891B2">LEI BULLYING</div>
+        <h4 style="color:#0891B2">Lei Anti-Bullying</h4>
+        <span class="law">Lei nº 13.185/2015</span>
+        <p>Institui o Programa de Combate ao Bullying. Obriga escolas a desenvolverem ações de prevenção e punição. Bullying sistemático pode resultar em medidas pedagógicas e legais.</p>
+      </div>
+      <div class="lcard">
+        <div class="badge" style="background:#7B2D8B; font-size:9.5px">LGBTFOBIA É CRIME</div>
+        <h4 style="color:#7B2D8B">STF — Lgbtfobia é Crime</h4>
+        <span class="law">ADO 26 / 2019</span>
+        <p>O STF enquadrou a lgbtfobia como crime de racismo. Discriminação por orientação sexual ou identidade de gênero pode resultar em até <strong>5 anos de prisão</strong>.</p>
+      </div>
+    </div>
+    <div class="botbar" style="background:#1A1A2E; color:#fff; font-weight:700;">NINGUÉM tem o direito de machucar você. E quem faz isso precisa responder.</div>
+  </div>
+
+  <!-- SLIDE 12 — O que fazer -->
+  <div class="slide" id="s12">
+    <h2>O QUE VOCÊ PODE FAZER?</h2>
+    <p class="sub">Ser espectador passivo também é fazer parte do problema.</p>
+    <div class="cols">
+      <div class="acol">
+        <div class="atop" style="background:#E94560"></div>
+        <div class="aico">🛑</div>
+        <h4 style="color:#E94560">SE VOCÊ É VÍTIMA</h4>
+        <ul>
+          <li style="--bg:#E94560"><span>Não fique em silêncio</span></li>
+          <li><span>Conte para um adulto de confiança</span></li>
+          <li><span>Guarde provas (prints, fotos)</span></li>
+          <li><span>Denuncie — você não está sozinho(a)</span></li>
+        </ul>
+      </div>
+      <div class="acol">
+        <div class="atop" style="background:#0891B2"></div>
+        <div class="aico">👀</div>
+        <h4 style="color:#0891B2">SE VOCÊ TESTEMUNHA</h4>
+        <ul>
+          <li><span>Não ria e não compartilhe</span></li>
+          <li><span>Apoie a vítima em particular</span></li>
+          <li><span>Avise um professor ou responsável</span></li>
+          <li><span>Chame atenção do grupo</span></li>
+        </ul>
+      </div>
+      <div class="acol">
+        <div class="atop" style="background:#27AE60"></div>
+        <div class="aico">💪</div>
+        <h4 style="color:#27AE60">COMO ALIADO(A)</h4>
+        <ul>
+          <li><span>Inclua quem está excluído</span></li>
+          <li><span>Questione piadas cruéis</span></li>
+          <li><span>Crie cultura de respeito</span></li>
+          <li><span>Seja a mudança que quer ver</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 13 — Peça ajuda -->
+  <div class="slide" id="s13">
+    <div class="topbar" style="background:#27AE60"><h2>📞&nbsp; PEÇA AJUDA! VOCÊ NÃO ESTÁ SOZINHO(A)</h2></div>
+    <div class="grid">
+      <div class="hcard"><div class="hico" style="background:#E94560">☎️</div><div class="htxt"><h4 style="color:#E94560">Disque 100</h4><p>Violência contra crianças e adolescentes<br>24h — GRATUITO</p></div></div>
+      <div class="hcard"><div class="hico" style="background:#0891B2">🆘</div><div class="htxt"><h4 style="color:#0891B2">CVV &nbsp;188</h4><p>Centro de Valorização da Vida<br>Crises emocionais e suicídio — 24h GRATUITO</p></div></div>
+      <div class="hcard"><div class="hico" style="background:#F5A623">👮</div><div class="htxt"><h4 style="color:#F5A623">Disque 190</h4><p>Polícia Militar<br>Situações de risco imediato — 24h</p></div></div>
+      <div class="hcard"><div class="hico" style="background:#7B2D8B">📱</div><div class="htxt"><h4 style="color:#7B2D8B">SaferNet</h4><p>safernet.org.br<br>Crimes na internet — denúncia online</p></div></div>
+    </div>
+    <div class="botbar" style="background:#0D0D1A; color:#fff;">Na escola: converse com um professor, coordenador ou psicólogo escolar. Eles estão aqui para ajudar.</div>
+  </div>
+
+  <!-- SLIDE 14 — Encerramento -->
+  <div class="slide" id="s14">
+    <div class="circle c1"></div>
+    <div class="circle c2"></div>
+    <div class="heart">❤️</div>
+    <h1>Juntos podemos<br>mudar essa realidade.</h1>
+    <div class="line"></div>
+    <p class="tagline">Respeito é a base de tudo. Cada um de vocês tem o poder de fazer a diferença na vida de alguém — hoje, aqui nesta escola.</p>
+    <div class="cta">📞&nbsp; Disque 100 &nbsp;|&nbsp; CVV 188 &nbsp;|&nbsp; Fale com alguém de confiança</div>
+    <div class="botbar" style="background:#1A1A2E; color:#F5A623; font-weight:600; font-size:13px;">Obrigado pela atenção! Dúvidas? Vamos conversar. 💬</div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- controls -->
+<button id="fsBtn" onclick="toggleFS()">⛶ Tela cheia</button>
+<div id="hint">← → Navegar &nbsp;|&nbsp; Espaço: próximo</div>
+<div id="nav">
+  <button id="btnPrev" onclick="go(-1)" disabled>&#8592;</button>
+  <span id="counter">1 / 14</span>
+  <button id="btnNext" onclick="go(1)">&#8594;</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let cur = 0;
+
+  function show(n) {
+    slides[cur].classList.remove('active');
+    cur = Math.max(0, Math.min(n, slides.length - 1));
+    slides[cur].classList.add('active');
+    document.getElementById('counter').textContent = (cur+1) + ' / ' + slides.length;
+    document.getElementById('btnPrev').disabled = cur === 0;
+    document.getElementById('btnNext').disabled = cur === slides.length - 1;
+  }
+
+  function go(d) { show(cur + d); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+
+  // scale to fill screen
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const scale = Math.min(w/960, h/540);
+    document.querySelectorAll('.slide').forEach(s => {
+      s.style.transform = `scale(${scale})`;
+      s.style.transformOrigin = 'center center';
+    });
+  }
+  window.addEventListener('resize', resize);
+  resize();
+</script>
+</body>
+</html>
